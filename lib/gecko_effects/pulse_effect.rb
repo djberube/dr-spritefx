@@ -5,7 +5,7 @@
 # An additive brightness overlay is layered on top, synchronized to the
 # same wave so the sprite brightens as it grows.
 
-class PulseStatusEffect
+class PulseStatusEffect < GeckoEffect
   attr_accessor :speed, :amount, :brightness, :color_r, :color_g, :color_b, :easing
 
   def initialize
@@ -33,12 +33,7 @@ class PulseStatusEffect
     pad_x = (@w * @amount.clamp(0.0, 1.0)).ceil
     pad_y = (@h * @amount.clamp(0.0, 1.0)).ceil
 
-    rt = args.outputs[dest]
-    rt.w = @w + pad_x * 2
-    rt.h = @h + pad_y * 2
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, @w + pad_x * 2, @h + pad_y * 2)
 
     period = (120.0 / @speed.clamp(0.01, 100)).round
     t      = GeckoEasing.ease(@easing, (Kernel.tick_count % period).to_f / period)

@@ -6,7 +6,7 @@
 # retro coin/card spins. wave_amount staggers each stripe's phase so the spin
 # ripples across the sprite rather than all stripes flipping simultaneously.
 
-class ZSpinStatusEffect
+class ZSpinStatusEffect < GeckoEffect
   attr_accessor :stripe_count, :speed, :wave_amount, :direction
 
   def initialize
@@ -28,12 +28,7 @@ class ZSpinStatusEffect
   end
 
   def tick(args, source, dest)
-    rt = args.outputs[dest]
-    rt.w = @w
-    rt.h = @h
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, @w, @h)
 
     base_angle = Kernel.tick_count * @speed * 0.02
 
@@ -42,10 +37,6 @@ class ZSpinStatusEffect
     else
       _tick_horizontal_axis(rt, source, base_angle)
     end
-  end
-
-  def padding
-    [0, 0]
   end
 
   def options

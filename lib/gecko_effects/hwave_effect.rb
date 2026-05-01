@@ -10,7 +10,7 @@
 # Each stripe's drawn height equals the distance between its displaced edges,
 # keeping the source crop fixed so pixels compress/stretch to fill seamlessly.
 
-class HWaveStatusEffect
+class HWaveStatusEffect < GeckoEffect
   attr_accessor :stripe_count,
                 :amplitude_x, :amplitude_y,
                 :frequency_x, :frequency_y,
@@ -47,12 +47,7 @@ class HWaveStatusEffect
     tw    = @w + pad_x * 2
     th    = @h + pad_y * 2
 
-    rt = args.outputs[dest]
-    rt.w = tw
-    rt.h = th
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, tw, th)
 
     phase    = Kernel.tick_count * @speed * 0.03
     stripe_h = @h.fdiv(@stripe_count)

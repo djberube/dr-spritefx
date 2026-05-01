@@ -11,7 +11,8 @@
 # Reverse (1→0): progress retreats 1→0 through the same phases symmetrically,
 # fading tiles back in and drawing them back to their grid positions.
 
-class FallToPiecesStatusEffect
+class FallToPiecesStatusEffect < GeckoEffect
+  include GeckoProgressMixin
   attr_accessor :enabled, :duration,
                 :cols, :rows,
                 :launch_speed, :gravity,
@@ -44,7 +45,6 @@ class FallToPiecesStatusEffect
     @last_rows    = nil
     @last_seed    = nil
     @last_jitter  = nil
-    @last_enabled = 0
     @active_seed  = nil
   end
 
@@ -69,12 +69,7 @@ class FallToPiecesStatusEffect
     tw    = @w + pad_x * 2
     th    = @h + pad_y * 2
 
-    rt = args.outputs[dest]
-    rt.w = tw
-    rt.h = th
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, tw, th)
 
     p = @progress
 
@@ -158,21 +153,10 @@ class FallToPiecesStatusEffect
 
   private
 
-  def _advance_progress
-    target      = @enabled.to_i == 0 ? 0.0 : 1.0
-    prev_target = @last_enabled.to_i == 0 ? 0.0 : 1.0
-
-    if target == 1.0 && prev_target == 0.0
+  def _on_target_change(prev_target, new_target)
+    if new_target == 1.0 && prev_target == 0.0
       @tiles       = nil
       @active_seed = @scatter_seed + rand(10_000)
-    end
-    @last_enabled = @enabled
-
-    step = 1.0 / ([@duration, 0.001].max * 60.0)
-    if @progress < target
-      @progress = [@progress + step, target].min
-    elsif @progress > target
-      @progress = [@progress - step, target].max
     end
   end
 

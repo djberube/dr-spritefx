@@ -10,7 +10,7 @@
 # Each stripe's drawn width equals the distance between its displaced edges,
 # keeping the source crop fixed so pixels compress/stretch to fill seamlessly.
 
-class VWaveStatusEffect
+class VWaveStatusEffect < GeckoEffect
   attr_accessor :stripe_count,
                 :amplitude_y, :amplitude_x,
                 :frequency_y, :frequency_x,
@@ -47,12 +47,7 @@ class VWaveStatusEffect
     tw    = @w + pad_x * 2
     th    = @h + pad_y * 2
 
-    rt = args.outputs[dest]
-    rt.w = tw
-    rt.h = th
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, tw, th)
 
     phase    = Kernel.tick_count * @speed * 0.03
     stripe_w = @w.fdiv(@stripe_count)

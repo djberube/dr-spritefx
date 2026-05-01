@@ -16,7 +16,7 @@
 #   jitter_alpha                 — opacity reduction (0..255)
 #   jitter_scale                 — scale multiplier variance (e.g. 0.2 → scale in 0.8..1.2)
 
-class GlitchStatusEffect
+class GlitchStatusEffect < GeckoEffect
   attr_accessor :stripe_count, :speed, :glitch_chance, :max_glitch_stripes,
                 :jitter_x, :jitter_y, :jitter_rotation, :jitter_alpha, :jitter_scale
 
@@ -83,12 +83,7 @@ class GlitchStatusEffect
     target_w = @w + pad_x * 2
     target_h = @h + pad_y * 2
 
-    rt = args.outputs[dest]
-    rt.w = target_w
-    rt.h = target_h
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, target_w, target_h)
 
     stripe_h = @h.fdiv(@stripe_count)
 

@@ -10,7 +10,7 @@
 # primary shadow to approximate a soft, blurred edge without pixel-level sampling.
 # More copies produce a smoother penumbra at a proportional draw-call cost.
 
-class ShadowStatusEffect
+class ShadowStatusEffect < GeckoEffect
   attr_accessor :distance, :angle, :color_r, :color_g, :color_b, :alpha, :softness
 
   def initialize
@@ -37,12 +37,7 @@ class ShadowStatusEffect
     tw  = @w + pad * 2
     th  = @h + pad * 2
 
-    rt = args.outputs[dest]
-    rt.w = tw
-    rt.h = th
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, tw, th)
 
     rad = @angle * Math::PI / 180.0
     ox  = (Math.cos(rad) * @distance).round

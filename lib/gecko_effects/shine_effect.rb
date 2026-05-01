@@ -12,7 +12,7 @@
 # rotated in place. bar_long covers the bounding circle so the bar fully
 # crosses the sprite at any angle.
 
-class ShineStatusEffect
+class ShineStatusEffect < GeckoEffect
   attr_accessor :speed, :width, :angle, :brightness, :layer_count, :easing
 
   def initialize
@@ -39,12 +39,7 @@ class ShineStatusEffect
   def tick(args, source, dest)
 
     @inner_bar_width ||= @width / 3.0
-    rt = args.outputs[dest]
-    rt.w = @w
-    rt.h = @h
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, @w, @h)
 
     rt.sprites << { x: 0, y: 0, w: @w, h: @h, path: source }
 
@@ -87,10 +82,6 @@ class ShineStatusEffect
         blendmode_enum: 2
       }
     end
-  end
-
-  def padding
-    [0, 0]
   end
 
   def options

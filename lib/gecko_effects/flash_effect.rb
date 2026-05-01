@@ -6,7 +6,7 @@
 # areas blow out to the color while dark areas stay dark — a natural flash
 # without replacing the sprite's detail.
 
-class FlashStatusEffect
+class FlashStatusEffect < GeckoEffect
   attr_accessor :ratio, :speed, :alpha, :color_r, :color_g, :color_b
 
   def initialize
@@ -28,12 +28,7 @@ class FlashStatusEffect
   end
 
   def tick(args, source, dest)
-    rt = args.outputs[dest]
-    rt.w = @w
-    rt.h = @h
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, @w, @h)
 
     rt.sprites << { x: 0, y: 0, w: @w, h: @h, path: source }
 
@@ -52,10 +47,6 @@ class FlashStatusEffect
       path:           :pixel,
       blendmode_enum: 2
     }
-  end
-
-  def padding
-    [0, 0]
   end
 
   def options

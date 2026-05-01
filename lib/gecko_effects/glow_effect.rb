@@ -9,7 +9,7 @@
 # accumulated alpha to the chosen glow color. The original sprite is drawn on
 # top last so its detail is preserved.
 
-class GlowStatusEffect
+class GlowStatusEffect < GeckoEffect
   attr_accessor :spread, :rings, :color_r, :color_g, :color_b, :alpha
 
   def initialize
@@ -35,12 +35,7 @@ class GlowStatusEffect
     tw  = @w + pad * 2
     th  = @h + pad * 2
 
-    rt = args.outputs[dest]
-    rt.w = tw
-    rt.h = th
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, tw, th)
 
     rings = @rings.to_i.clamp(1, 16)
     dirs  = 8

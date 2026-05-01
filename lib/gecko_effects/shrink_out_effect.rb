@@ -11,7 +11,8 @@
 # Phase boundaries are computed each tick from the three duration weights.
 # Reverse (progress 1→0) mirrors each phase symmetrically.
 
-class ShrinkOutStatusEffect
+class ShrinkOutStatusEffect < GeckoEffect
+  include GeckoProgressMixin
   attr_accessor :enabled, :duration,
                 :duration_v, :duration_h, :duration_fly,
                 :easing_v, :easing_h, :easing_fly,
@@ -22,7 +23,6 @@ class ShrinkOutStatusEffect
     @w         = nil
     @h         = nil
     @progress  = 0.0
-    @going_out = false
     reset
   end
 
@@ -50,12 +50,7 @@ class ShrinkOutStatusEffect
   def tick(args, source, dest)
     _advance_progress
 
-    rt = args.outputs[dest]
-    rt.w = @w
-    rt.h = @h
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, @w, @h)
 
     p = @progress
 
@@ -108,10 +103,6 @@ class ShrinkOutStatusEffect
     end
   end
 
-  def padding
-    [0, 0]
-  end
-
   def options
     n   = GeckoEasing.functions.length - 1
     fmt = ->(v) { GeckoEasing.functions[v.to_i].to_s }
@@ -141,17 +132,6 @@ class ShrinkOutStatusEffect
     [b1, b2]
   end
 
-  def _advance_progress
-    target = @enabled.to_i == 0 ? 0.0 : 1.0
-    step   = 1.0 / ([@duration, 0.001].max * 60.0)
-    if @progress < target
-      @going_out = true
-      @progress  = [@progress + step, target].min
-    elsif @progress > target
-      @going_out = false
-      @progress  = [@progress - step, target].max
-    end
-  end
 end
 
 DrSpritefx.register(name: 'Shrink-Out Effect', effect: -> { ShrinkOutStatusEffect.new })

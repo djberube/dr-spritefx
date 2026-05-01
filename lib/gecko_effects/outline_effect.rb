@@ -11,7 +11,7 @@
 # blending (blendmode_enum: 2) to tint the accumulated alpha to the chosen
 # outline color.
 
-class OutlineStatusEffect
+class OutlineStatusEffect < GeckoEffect
   attr_accessor :color_r, :color_g, :color_b, :thickness, :directions
 
   def initialize
@@ -36,12 +36,7 @@ class OutlineStatusEffect
     tw  = @w + pad * 2
     th  = @h + pad * 2
 
-    rt = args.outputs[dest]
-    rt.w = tw
-    rt.h = th
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, tw, th)
 
     n = @directions.to_i.clamp(4, 32)
     n.times do |i|

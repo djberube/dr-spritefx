@@ -93,6 +93,8 @@ def tick_effect_demo args
                      'nil'
                    elsif opt[:type] == :bool
                      val.to_s
+                   elsif opt[:fmt].respond_to?(:call)
+                     opt[:fmt].call(val)
                    else
                      opt[:fmt] % val
                    end

@@ -7,7 +7,7 @@
 #
 # The render target expands by the full orbit reach so no clipping occurs.
 
-class OrbitStatusEffect
+class OrbitStatusEffect < GeckoEffect
   attr_accessor :count, :speed, :radius, :scale, :offset, :show_center, :rotation, :rotation_offset
 
   def initialize
@@ -35,12 +35,7 @@ class OrbitStatusEffect
   def tick(args, source, dest)
     pad = _pad
 
-    rt = args.outputs[dest]
-    rt.w = @w + pad * 2
-    rt.h = @h + pad * 2
-    rt.background_color = [0, 0, 0, 0]
-    rt.sprites.clear
-    rt.primitives.clear
+    rt = _setup_rt(args, dest, @w + pad * 2, @h + pad * 2)
 
     rt.sprites << { x: pad, y: pad, w: @w, h: @h, path: source } if @show_center == 1
 
