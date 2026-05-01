@@ -15,7 +15,8 @@ class FallToPiecesStatusEffect
   attr_accessor :enabled, :duration,
                 :cols, :rows,
                 :launch_speed, :gravity,
-                :easing, :scatter_seed
+                :easing, :scatter_seed,
+                :duration_jitter
 
   TILE_CACHE_KEY = :fall_to_pieces_tiles
 
@@ -35,12 +36,14 @@ class FallToPiecesStatusEffect
     @launch_speed = 80
     @gravity      = 200
     @easing       = 0
-    @scatter_seed = 42
-    @progress     = 0.0
+    @scatter_seed    = 42
+    @duration_jitter = 0.0
+    @progress        = 0.0
     @tiles        = nil
     @last_cols    = nil
     @last_rows    = nil
     @last_seed    = nil
+    @last_jitter  = nil
     @last_enabled = 0
     @active_seed  = nil
   end
@@ -114,9 +117,7 @@ class FallToPiecesStatusEffect
       dest_x  = (grid_x + dx).round
       dest_y  = [grid_y + dy, floor_y].max.round
 
-      # Alpha fades from 255→0 as tiles approach the floor, then stays 0
-      # We fade over the last 40% of the animation
-      fade_start = 0.6
+      fade_start = tile[:fade_start]
       if t_ease < fade_start
         alpha = 255
       else
@@ -150,7 +151,8 @@ class FallToPiecesStatusEffect
       { key: :launch_speed, label: 'launch speed', kbd: 'l', min: 0, max: 500, step: 10, fmt: '%d', held: true },
       { key: :gravity,      label: 'gravity',      kbd: 'g', min: 0, max: 2000, step: 50, fmt: '%d', held: true },
       { key: :easing,       label: 'easing',       kbd: 'a', min: 0, max: n, step: 1, fmt: fmt, held: false },
-      { key: :scatter_seed, label: 'seed',         kbd: 's', min: 0, max: 999, step: 1, fmt: '%d', held: false },
+      { key: :scatter_seed,    label: 'seed',          kbd: 's', min: 0,   max: 999, step: 1,   fmt: '%d',  held: false },
+      { key: :duration_jitter, label: 'linger jitter', kbd: 'j', min: 0.0, max: 1.0, step: 0.05, fmt: '%.2f', held: false },
     ]
   end
 
@@ -177,9 +179,10 @@ class FallToPiecesStatusEffect
   def _ensure_tiles
     seed = @active_seed || @scatter_seed
     return if @tiles &&
-              @last_cols == @cols &&
-              @last_rows == @rows &&
-              @last_seed == seed
+              @last_cols    == @cols &&
+              @last_rows    == @rows &&
+              @last_seed    == seed &&
+              @last_jitter  == @duration_jitter
 
     rng        = Random.new(seed)
     @tiles     = []
@@ -207,17 +210,19 @@ class FallToPiecesStatusEffect
           angle      = base_angle + spread
         end
 
-        speed = @launch_speed * (0.6 + rng.rand * 0.8)
-        vx    = Math.cos(angle) * speed
-        vy    = Math.sin(angle) * speed
+        speed      = @launch_speed * (0.6 + rng.rand * 0.8)
+        vx         = Math.cos(angle) * speed
+        vy         = Math.sin(angle) * speed
+        fade_start = 0.6 + rng.rand * @duration_jitter * 0.4
 
-        @tiles << { col: col, row: row, vx: vx, vy: vy }
+        @tiles << { col: col, row: row, vx: vx, vy: vy, fade_start: fade_start }
       end
     end
 
-    @last_cols = @cols
-    @last_rows = @rows
-    @last_seed = seed
+    @last_cols   = @cols
+    @last_rows   = @rows
+    @last_seed   = seed
+    @last_jitter = @duration_jitter
   end
 end
 
