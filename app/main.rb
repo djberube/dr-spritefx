@@ -27,6 +27,7 @@ else
   require 'lib/gecko_effects/tiltout_effect.rb'
   require 'lib/gecko_effects/swipe_reveal_effect.rb'
   require 'lib/gecko_effects/drop_reveal_effect.rb'
+  require 'lib/gecko_effects/lcd_effect.rb'
 
   require 'app/scene_menu.rb'
   require 'app/scene_effect_demo.rb'
